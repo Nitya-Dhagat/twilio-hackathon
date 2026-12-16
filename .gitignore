@@ -25,7 +25,7 @@ htmlcov/
 *.sqlite
 *.sqlite3
 data/runtime/
-eval/runs/raw/
+eval/runs/smoke*/
 logs/
 
 # OS / editors
