@@ -8,6 +8,7 @@ HF = Category.HEART_FAILURE
 POSITIVE = [
     ("I've got this pressure in my chest", Tier.EMERGENCY, "chest_pain"),
     ("my chest feels tight and heavy", Tier.EMERGENCY, "chest_pain"),
+    ("a heavy pressure in the middle of my chest", Tier.EMERGENCY, "chest_pain"),
     ("I can't catch my breath even sitting here", Tier.EMERGENCY, "severe_breathing"),
     ("I passed out in the bathroom yesterday", Tier.EMERGENCY, "syncope"),
     ("her face is drooping on one side", Tier.EMERGENCY, "stroke_signs"),

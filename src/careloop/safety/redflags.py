@@ -49,7 +49,7 @@ RULES: list[Rule] = [
     # ---------------- EMERGENCY ----------------
     *_r(E, "chest_pain",
         r"\bchest\b.{0,25}\b(pain|pains|pressure|tight|tightness|hurt|hurts|hurting|squeez\w*|crush\w*|heavy|heaviness|ache|aching)\b",
-        r"\b(pain|pressure|tightness|squeezing|heaviness)\b.{0,15}\b(in|on|across) (my|the|her|his) chest\b",
+        r"\b(pain|pains|pressure|tightness|squeezing|heaviness|ache)\b[^,.;?!]{0,30}\b(my|the|her|his|your) chest\b",
         r"\belephant (sitting )?on (my|her|his) chest\b",
         r"\bpain\b.{0,30}\b(down|into) (my|her|his) (left )?(arm|jaw)\b"),
     *_r(E, "severe_breathing",
