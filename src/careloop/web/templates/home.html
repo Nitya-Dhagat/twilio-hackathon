@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% set nav='home' %}{% block body %}
+<div class="card"><h1>CareLoop: post-discharge check-in calls that catch trouble early</h1>
+<p class="lead">A calm voice agent phones patients after they leave the hospital, checks symptoms, medicines and follow-up, escalates danger right away, and hands nurses a risk-ranked call-back list.</p>
+{% if demo_number %}<p><b>Try it:</b> call <b>{{ demo_number }}</b> and press 1 to play Margaret (born 1948, heart failure) or 2 to play Robert (born 1956, hip surgery). Or <a href="/call-me">have CareLoop call you</a>.</p>{% endif %}
+<p>Open the <a href="/live">live call view</a> while you talk to watch findings and escalations appear in real time.</p></div>
+<div class="card"><h2>Things to try on the call</h2><ul>
+<li>Say you're "a little short of breath" or need "three pillows to sleep": a nurse call-back is flagged.</li>
+<li>Mention chest pressure or fainting: you'll hear a calm 911 instruction and the care team is alerted by SMS.</li>
+<li>Talk over the agent, go quiet, or say "what?": it waits, re-asks, and never cuts you off.</li>
+<li>Call back as Margaret: the agent remembers what you said last time.</li></ul></div>
+{% if latency and latency.n %}<div class="card"><h2>Measured response latency (last 7 days)</h2><div class="kpis">
+<div class="kpi"><b>{{ latency.p50|round|int }} ms</b><span class="muted">median</span></div>
+<div class="kpi"><b>{{ latency.p95|round|int }} ms</b><span class="muted">p95</span></div>
+<div class="kpi"><b>{{ latency.n }}</b><span class="muted">agent turns</span></div></div></div>{% endif %}
+{% endblock %}

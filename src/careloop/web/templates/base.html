@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}CareLoop{% endblock %}</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<header class="top"><div class="brand">Care<span>Loop</span></div><nav>
+<a href="/" class="{{ 'on' if nav=='home' }}">Home</a><a href="/live" class="{{ 'on' if nav=='live' }}">Live call</a>
+<a href="/dashboard" class="{{ 'on' if nav=='dash' }}">Nurse queue</a><a href="/call-me" class="{{ 'on' if nav=='callme' }}">Call me</a></nav></header>
+<div class="banner">Demo with synthetic patients only. No real patient data. CareLoop supports care teams and is not medical advice.</div>
+<main>{% block body %}{% endblock %}</main></body></html>

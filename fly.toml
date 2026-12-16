@@ -1,0 +1,37 @@
+# Fly.io config. Deploy: fly launch --copy-config --no-deploy, then fly deploy.
+app = "careloop-demo"
+primary_region = "iad"
+
+[build]
+
+[env]
+  LLM_MODEL = "claude-opus-5-5"
+  LLM_EFFORT = "low"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"   # a judge's call must never hit a cold start
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 100
+    hard_limit = 200
+
+  [[http_service.checks]]
+    interval = "15s"
+    timeout = "3s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/healthz"
+
+[mounts]
+  source = "careloop_data"
+  destination = "/data"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

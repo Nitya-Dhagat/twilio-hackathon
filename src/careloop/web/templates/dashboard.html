@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% set nav='dash' %}{% block body %}
+<div class="card"><h1>Nurse call-back queue</h1><p class="lead">Most recent check-in per patient, sorted by escalation tier, then risk score. Synthetic data.</p>
+<table><thead><tr><th>Patient</th><th>Condition</th><th>Day</th><th>Tier</th><th>Risk</th><th>Summary</th><th>Status</th><th>When</th></tr></thead><tbody>
+{% for c in queue %}<tr><td><a href="/calls/{{ c.id }}">{{ c.patient_name }}</a></td><td class="small">{{ c.category.replace('_',' ') }}</td><td>{{ c.day }}</td>
+<td><span class="pill t-{{ tier_name(c.top_tier) }}">{{ tier_name(c.top_tier) }}</span></td>
+<td><span class="risk"><span class="bar"><i style="width:{{ c.risk }}%"></i></span>{{ c.risk }}</span></td>
+<td class="small">{{ (c.summary or '')[:140] }}</td><td class="small">{{ c.status.replace('_',' ') }}</td><td class="small muted">{{ fmt_ts(c.started_at) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card"><h2>Recent escalations</h2><table><tbody>
+{% for e in escalations %}<tr><td><span class="pill t-{{ tier_name(e.tier) }}">{{ tier_name(e.tier) }}</span></td><td><a href="/calls/{{ e.call_id }}">{{ e.patient_name }}</a></td>
+<td class="small">{{ e.category.replace('_',' ') }}: {{ e.reason }}</td><td class="small muted">{{ e.source }}{% if e.notify_status %} · {{ e.notify_status.split(':')[0] }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<script>new EventSource('/events').onmessage=e=>{const d=JSON.parse(e.data);if(['ended','escalation'].includes(d.kind))setTimeout(()=>location.reload(),800)}</script>
+{% endblock %}

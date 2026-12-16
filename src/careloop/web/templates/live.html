@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% set nav='live' %}{% block body %}
+<div class="card"><h1 id="title">Waiting for a call…</h1><p class="lead" id="sub">Call the demo number or use “Call me”. This page updates live.</p>
+<div class="steps" id="steps"></div></div>
+<div class="grid"><div class="card"><h2>Live transcript</h2><div class="transcript" id="tx"></div></div>
+<div><div class="card"><h2>Risk</h2><div class="big" id="risk">0</div><div class="bar" style="width:100%;height:12px"><i id="riskbar" style="width:0%"></i></div></div>
+<div class="card"><h2>Escalations</h2><div id="esc"><p class="muted">None yet</p></div></div>
+<div class="card"><h2>Findings</h2><div id="fx"><p class="muted">None yet</p></div></div></div></div>
+<script>
+const PH=['lobby','identity','consent','symptoms','medications','appointments','wrapup','done'];
+let cur=new URLSearchParams(location.search).get('call');const $=id=>document.getElementById(id);
+function steps(p){$('steps').innerHTML=PH.map((x,i)=>`<span class="${x===p?'on':(PH.indexOf(p)>i?'done':'')}">${x}</span>`).join('')}
+function reset(id){cur=id;$('tx').innerHTML='';$('esc').innerHTML='';$('fx').innerHTML='';$('risk').textContent='0';$('riskbar').style.width='0%'}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function load(id){const r=await fetch('/api/calls/'+id);if(!r.ok)return;const d=await r.json();reset(id);
+$('title').textContent=d.call.patient_name;$('sub').textContent=`${d.call.category.replace('_',' ')} · day ${d.call.day} · ${d.call.status}`;steps(d.call.phase);
+d.turns.forEach(t=>turn(t));d.findings.forEach(f=>finding(f));d.escalations.forEach(e=>alertRow({tier:['NONE','ROUTINE','URGENT','EMERGENCY'][e.tier],category:e.category,reason:e.reason,source:e.source}));risk(d.call.risk)}
+function turn(t){const el=document.createElement('div');el.className='msg '+t.role;el.innerHTML=`<span class="who">${t.role==='agent'?'CareLoop':'Patient'}</span>${t.latency_ms?`<span class="lat">${Math.round(t.latency_ms)} ms</span>`:''}<div>${esc(t.text)}</div>`;$('tx').appendChild(el);$('tx').scrollTop=1e9}
+function finding(f){if($('fx').querySelector('p.muted'))$('fx').innerHTML='';const el=document.createElement('div');el.className='finding';el.innerHTML=`<b>${esc(f.topic.replace('_',' '))}</b> <span class="sev-${f.severity}">${f.severity}</span>${f.value!=null?' · '+f.value+' '+(f.unit||''):''}<div class="small">${esc(f.summary)}</div>`;$('fx').appendChild(el)}
+function alertRow(e){if($('esc').querySelector('p.muted'))$('esc').innerHTML='';const t=e.tier.replace('_FLAG','');const el=document.createElement('div');el.className='alert '+t;el.innerHTML=`${t} · ${esc(e.category.replace(/_/g,' '))}<div class="small" style="font-weight:400">${esc(e.reason)} <span class="muted">(${e.source})</span></div>`;$('esc').prepend(el)}
+function risk(r){$('risk').textContent=r;$('riskbar').style.width=r+'%'}
+(async()=>{if(cur)return load(cur);const r=await fetch('/api/active');const d=await r.json();if(d.calls.length)load(d.calls[0].id)})();
+const es=new EventSource('/events');es.onmessage=m=>{const d=JSON.parse(m.data);
+if(d.kind==='started'||(!cur&&d.kind==='state')){if(d.call_id!==cur){reset(d.call_id);$('title').textContent=d.patient||'Incoming call'}if(d.kind==='started')$('sub').textContent=`${d.category.replace('_',' ')} · day ${d.day} · in progress`}
+if(d.call_id!==cur)return;
+if(d.kind==='turn')turn(d);if(d.kind==='finding')finding(d);if(d.kind==='escalation')alertRow(d);
+if(d.kind==='state'){steps(d.phase);risk(d.risk)}if(d.kind==='ended')$('sub').textContent+=' · call ended'};
+</script>{% endblock %}

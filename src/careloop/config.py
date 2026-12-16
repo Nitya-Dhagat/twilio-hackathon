@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     twilio_phone_number: str = ""  # E.164 caller ID / SMS sender
     twilio_messaging_service_sid: str = ""
     validate_twilio_signatures: bool = True
+    # The per-call HMAC token is always required on the relay socket. The upgrade
+    # signature is checked and logged; enforce it only once verified against live traffic.
+    strict_ws_signature: bool = False
 
     # Care-team alerting
     nurse_alert_phone: str = ""  # E.164; empty -> alerts only in dashboard + log

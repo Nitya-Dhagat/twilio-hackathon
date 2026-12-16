@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% set nav='callme' %}{% block body %}
+<div class="card" style="max-width:640px"><h1>Have CareLoop call you</h1>
+<p class="lead">You'll get a check-in call as a made-up patient. Answer the privacy question with the birth year below.</p>
+{% if message %}<div class="note {{ 'ok' if ok else 'err' }}">{{ message }}</div>{% endif %}
+<form method="post" action="/call-me" autocomplete="off">
+<label for="phone">Your phone number</label><input type="tel" id="phone" name="phone" placeholder="+1 415 555 0100" required>
+<label for="patient">Who do you want to play?</label>
+<select id="patient" name="patient"><option value="pt-margaret">Margaret Ellis, born 1948, heart failure, day 7</option>
+<option value="pt-robert">Robert Chen, born 1956, hip replacement, day 2</option></select>
+<input class="hp" type="text" name="website" tabindex="-1" aria-hidden="true">
+<label style="font-weight:400"><input type="checkbox" name="consent" value="yes" required> I agree to receive one automated demo call at this number. I understand it uses synthetic data, is not medical advice, and is not recorded.</label>
+<button type="submit">Call me now</button></form>
+<p class="small muted">Limits apply per number and per day to prevent abuse. Your number is stored only as a salted hash.</p></div>
+{% endblock %}

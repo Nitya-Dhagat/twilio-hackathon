@@ -467,6 +467,8 @@ class CheckInAgent:
                 if spoken_parts:
                     result = None
                     commit()
+                elif caller_text:
+                    self._pending_notes.append(f'[Before that, the caller said: "{caller_text}"]')
                 raise
             except (LLMError, TimeoutError) as exc:
                 self.llm_errors += 1

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% set nav='dash' %}{% block body %}
+<div class="card"><h1>{{ call.patient_name }} <span class="pill t-{{ tier_name(call.top_tier) }}">{{ tier_name(call.top_tier) }}</span></h1>
+<p class="lead">{{ call.category.replace('_',' ') }} · day {{ call.day }} · {{ call.direction }} · {{ call.status.replace('_',' ') }} · risk {{ call.risk }} · {{ fmt_ts(call.started_at) }}</p>
+{% if call.summary %}<p><b>Summary:</b> {{ call.summary }}</p>{% endif %}</div>
+<div class="grid"><div class="card"><h2>Transcript</h2><div class="transcript">
+{% for t in turns %}<div class="msg {{ t.role }}"><span class="who">{{ 'CareLoop' if t.role=='agent' else 'Patient' }}</span>{% if t.latency_ms %}<span class="lat">{{ t.latency_ms|round|int }} ms</span>{% endif %}<div>{{ t.text }}</div></div>{% else %}<p class="muted">No transcript (seeded record).</p>{% endfor %}
+</div></div><div>
+<div class="card"><h2>Escalations</h2>{% for e in escalations %}<div class="alert {{ tier_name(e.tier) }}">{{ tier_name(e.tier) }} · {{ e.category.replace('_',' ') }}<div class="small" style="font-weight:400">{{ e.reason }} <span class="muted">({{ e.source }}{% if e.notify_status %}, SMS {{ e.notify_status.split(':')[0] }}{% endif %})</span></div></div>{% else %}<p class="muted">None</p>{% endfor %}</div>
+<div class="card"><h2>Findings</h2>{% for f in findings %}<div class="finding"><b>{{ f.topic.replace('_',' ') }}</b> <span class="sev-{{ f.severity }}">{{ f.severity }}</span>{% if f.value is not none %} · {{ f.value|round(1) }} {{ f.unit or '' }}{% endif %}<div class="small">{{ f.summary }}</div></div>{% else %}<p class="muted">None</p>{% endfor %}</div>
+</div></div>{% endblock %}
